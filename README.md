@@ -176,11 +176,12 @@ Business account.
 ## Preview locally
 
 ```bash
-hugo server --buildDrafts
+hugo server --buildDrafts --buildFuture
 ```
 
-Open http://localhost:1313. Drafts show up locally but are never published. The page reloads as
-you save.
+Open http://localhost:1313. Drafts show up locally but are never published. So do posts dated in
+the future: set `date` to the release day while writing, and the live site leaves the post out
+until a deploy after that time. The page reloads as you save.
 
 ## Publish
 
@@ -197,7 +198,9 @@ If it fails, the log of its "Build with Hugo" step names the file and line.
 
 - **Hugo version.** CI pins `HUGO_VERSION` in `.github/workflows/hugo.yml` to the newest
   version the theme supports (see `[module.hugoVersion]` in `themes/blowfish/config.toml`).
-  A newer local Hugo usually works but prints a compatibility warning.
+  A newer local Hugo usually works but prints a compatibility warning. For build checks, a
+  copy of the CI version lives in the gitignored `inbox/tools/hugo-0.167.0/hugo` (the extended
+  macOS build, unpacked from the release's `.pkg` after checking its SHA-256).
 - **Update the theme.** Pick a release tag, then build and check before pushing:
 
   ```bash

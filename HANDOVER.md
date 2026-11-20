@@ -76,6 +76,10 @@ list only that puzzle's designers (or give the box its own field first).
 Designer pages are plain lists; a short bio can go in `content/designers/<slug>/_index.md`,
 which Blowfish shows above the list. None written yet.
 
+**Dr. Volker Latussek (owner, 2026-11-19):** he likes people using his title, so the text always
+says "Dr. Volker Latussek". His `designers` term stays "Volker Latussek", so every post that
+mentions him lands on one designer page.
+
 **MPP numbering (owner, 2026-11-12):** Allard Walker numbers his Midlands Puzzle Parties (MPP) in
 deliberately odd Roman numerals, as a little puzzle (e.g. "XXXXCIIIV MPP"). Keep them as written;
 never flag them as typos.

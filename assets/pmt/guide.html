@@ -1,0 +1,510 @@
+<style>
+/* Layout: one column on graph paper. The hero is the loop that defines a math trade; then a
+   numbered rail of seven stages with lock gates where a period closes, each stage with its own
+   small diagram; money and the rules close the page. Ana / Ben / Cleo keep one colour each. */
+:root {
+  --paper: #F1F5F4; --card: #FFFFFF; --ink: #14232A; --muted: #51636B; --rule: #C9D5D8;
+  --grid: rgba(20, 35, 42, .055);
+  --accent: #1D4F7A; --accent-soft: #DCE7F1; --on-accent: #FFFFFF;
+  --a: #0B7F82; --a-soft: #D5EDED;
+  --b: #9A5800; --b-soft: #F5E5CB;
+  --c: #B23A6E; --c-soft: #F4DCE7;
+  --ok: #2D7D46; --skip: #8A5A00; --skip-soft: #FBEFD6;
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0E181D; --card: #15232A; --ink: #E3EBEE; --muted: #9BAEB5; --rule: #2B3E46;
+    --grid: rgba(227, 235, 238, .045);
+    --accent: #8DB9E6; --accent-soft: #1A3047; --on-accent: #0E181D;
+    --a: #3EC1C4; --a-soft: #123537;
+    --b: #F0A640; --b-soft: #3A2912;
+    --c: #EE79AA; --c-soft: #3C1A2A;
+    --ok: #5CC27A; --skip: #F0B44C; --skip-soft: #33270F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0E181D; --card: #15232A; --ink: #E3EBEE; --muted: #9BAEB5; --rule: #2B3E46;
+  --grid: rgba(227, 235, 238, .045);
+  --accent: #8DB9E6; --accent-soft: #1A3047; --on-accent: #0E181D;
+  --a: #3EC1C4; --a-soft: #123537;
+  --b: #F0A640; --b-soft: #3A2912;
+  --c: #EE79AA; --c-soft: #3C1A2A;
+  --ok: #5CC27A; --skip: #F0B44C; --skip-soft: #33270F;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--paper); color: var(--ink);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  font: 400 16px/1.55 var(--f-body);
+}
+.wrap {
+  max-width: 960px; margin: 0 auto; display: grid; gap: 52px;
+  padding-block: 44px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h1 { font-size: clamp(2.2rem, 5.4vw, 3.4rem); line-height: 1.04; font-weight: 800; }
+h2 { font-size: clamp(1.5rem, 3.2vw, 1.95rem); line-height: 1.15; font-weight: 700; }
+h3 { font-size: 1.22rem; line-height: 1.2; font-weight: 700; }
+p { margin: 0; }
+b, strong { font-weight: 700; }
+.eyebrow { font: 500 .76rem/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.mono { font-family: var(--f-mono); font-size: .86em; }
+.muted { color: var(--muted); }
+.ic { width: 20px; height: 20px; flex: none; vertical-align: -4px; }
+.ia { color: var(--a); } .ib { color: var(--b); } .icc { color: var(--c); }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 390px); gap: 36px; align-items: center; }
+.hero-text { display: grid; gap: 18px; min-width: 0; }
+.lede { font-size: 1.16rem; max-width: 36em; }
+.loop { margin: 0; display: grid; gap: 14px; min-width: 0; }
+.loop svg { display: block; width: 100%; max-width: 390px; height: auto; margin: 0 auto; }
+.who { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: .96rem; }
+.who b.a { color: var(--a); } .who b.b { color: var(--b); } .who b.c { color: var(--c); }
+.punch { font-weight: 700; }
+
+.arc { fill: none; stroke-width: 2.6; stroke-linecap: round; }
+.sa { stroke: var(--a); } .sb { stroke: var(--b); } .sc { stroke: var(--c); }
+.fa { fill: var(--a); } .fb { fill: var(--b); } .fc { fill: var(--c); }
+.node circle { stroke-width: 2.6; }
+.na circle { fill: var(--a-soft); stroke: var(--a); }
+.nb circle { fill: var(--b-soft); stroke: var(--b); }
+.nc circle { fill: var(--c-soft); stroke: var(--c); }
+.node text { font: 700 18px var(--f-display); text-anchor: middle; fill: var(--ink); }
+.chip rect { fill: var(--card); stroke-width: 2; }
+.chip text { font: 700 13px var(--f-body); fill: currentColor; }
+.ca { color: var(--a); } .ca rect { stroke: var(--a); }
+.cb { color: var(--b); } .cb rect { stroke: var(--b); }
+.cc { color: var(--c); } .cc rect { stroke: var(--c); }
+
+.callout {
+  display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap;
+  background: var(--accent-soft); border-radius: 12px; padding: 16px 20px;
+}
+.callout p { flex: 1 1 280px; min-width: 0; }
+.pill {
+  display: inline-block; font: 500 .74rem/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase;
+  background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 6px 10px; white-space: nowrap;
+}
+
+/* steps */
+.section { display: grid; gap: 22px; }
+.steps { display: grid; position: relative; }
+.steps::before { content: ""; position: absolute; left: 21px; top: 30px; bottom: 30px; width: 2px; background: var(--rule); }
+.step {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 320px);
+  gap: 12px 22px; padding-block: 16px; align-items: start; position: relative;
+}
+.num {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--on-accent);
+  font: 800 1.2rem/44px var(--f-display); text-align: center;
+}
+.body { display: grid; gap: 8px; min-width: 0; padding-top: 9px; }
+.body p { max-width: 38em; }
+.side { margin-top: 2px; font-size: .92rem; color: var(--muted); }
+.viz { min-width: 0; }
+.gate {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 22px; align-items: center;
+  padding-block: 4px; color: var(--muted); font-size: .93rem; position: relative;
+}
+.gate .ring {
+  width: 30px; height: 30px; margin-left: 7px; border-radius: 50%; background: var(--paper);
+  border: 2px solid var(--rule); display: grid; place-items: center; color: var(--muted);
+}
+.gate .ring svg { width: 15px; height: 15px; }
+.tag {
+  display: inline-block; font: 500 .72rem/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase;
+  color: var(--skip); background: var(--skip-soft); border-radius: 999px; padding: 5px 9px; vertical-align: 3px; margin-left: 6px;
+}
+
+.panel {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px;
+  display: grid; gap: 10px; font-size: .94rem;
+}
+.row { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.row > span { min-width: 0; }
+.ok { color: var(--ok); }
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-weight: 700; text-align: right; }
+.sep { border-top: 1px solid var(--rule); }
+.entry-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cond { font-size: .8rem; font-weight: 700; color: var(--ok); border: 1.5px solid var(--ok); border-radius: 999px; padding: 2px 8px; }
+.pb { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.price { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.price b { font-family: var(--f-display); font-size: 1.35rem; }
+
+.wish { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.wish li {
+  display: grid; grid-template-columns: 22px 20px minmax(0, 1fr) auto 14px; gap: 10px; align-items: center;
+  border: 1px solid var(--rule); border-radius: 8px; padding: 7px 10px; background: var(--paper);
+}
+.wish .rank { font: 700 .95rem var(--f-display); color: var(--accent); }
+.wish .bid { font-variant-numeric: tabular-nums; font-weight: 700; }
+.grip { width: 14px; height: 14px; color: var(--muted); }
+
+.mx { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.mx th, .mx td { padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--rule); }
+.mx thead th { font-weight: 700; vertical-align: bottom; }
+.mx tbody th { text-align: left; font-weight: 700; white-space: nowrap; }
+.mx tr:last-child th, .mx tr:last-child td { border-bottom: 0; }
+.mx .sub { display: block; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mx .yes svg { width: 20px; height: 20px; color: var(--ok); }
+.mx .no { color: var(--muted); }
+.mx thead .ic { display: block; margin: 0 auto 3px; }
+
+.bars { display: grid; gap: 8px; }
+.bar { display: grid; grid-template-columns: 26px minmax(0, 1fr) 26px; gap: 10px; align-items: center; }
+.bar .rank { font: 700 .9rem var(--f-display); color: var(--accent); }
+.bar .track { height: 14px; border-radius: 4px; background: var(--paper); overflow: hidden; }
+.bar .fill { height: 100%; background: var(--accent); border-radius: 4px; }
+.bar .w { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+.res { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; align-items: center; }
+.res dt { color: var(--muted); }
+.res dd { margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-weight: 700; }
+.arrow { color: var(--muted); font-weight: 400; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.two h4 { margin: 0 0 4px; font: 700 .95rem var(--f-display); }
+.two ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+
+/* money + rules */
+.money { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 28px; align-items: start; }
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.points li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; }
+.points li::before {
+  content: ""; width: 8px; height: 8px; margin: 9px 0 0 6px; border-radius: 2px; background: var(--accent); transform: rotate(45deg);
+}
+.eq .kv dd { font-family: var(--f-display); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.eq .total dt, .eq .total dd { color: var(--ok); }
+
+.rules { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.rules .panel { padding: 18px 20px; gap: 12px; font-size: 1rem; }
+.rules h3 { font-size: 1.1rem; }
+.rules ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rules li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; }
+.rules li svg { width: 20px; height: 20px; margin-top: 2px; }
+.rules .yours li svg { color: var(--accent); }
+.rules .count li svg { color: var(--ok); }
+
+footer { color: var(--muted); font-size: .88rem; border-top: 1px solid var(--rule); padding-top: 16px; }
+.fine { display: grid; gap: 10px; }
+.fine p { max-width: 72em; font-size: .82rem; line-height: 1.5; }
+.fine-h { font-size: .95rem; color: var(--muted); letter-spacing: 0; }
+
+@media (max-width: 760px) {
+  .hero, .money, .rules { grid-template-columns: minmax(0, 1fr); }
+  .step { grid-template-columns: 44px minmax(0, 1fr); }
+  .step .viz { grid-column: 2; }
+}
+@media (max-width: 420px) {
+  .two { grid-template-columns: 1fr; }
+}
+</style>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-burr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+    <rect x="9" y="2.5" width="6" height="19" rx="1"/><rect x="2.5" y="9" width="19" height="6" rx="1"/>
+    <rect x="9" y="9" width="6" height="6" fill="currentColor" fill-opacity=".3"/>
+  </symbol>
+  <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="3.5" y="9" width="17" height="11" rx="1"/><rect x="2.5" y="5" width="19" height="4" rx="1"/><path d="M10 13h4"/>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>
+  </symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+    <rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12.5l4.2 4.2L19 7"/>
+  </symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>
+  </symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/>
+    <circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/>
+  </symbol>
+</svg>
+
+<main class="wrap">
+
+  <header class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Puzzle Math Trade · for first-timers</p>
+      <h1>How a math trade works</h1>
+      <p class="lede">Everyone lists puzzles they will part with and marks the ones they want. A computer then
+        finds trades in <strong>loops</strong>, so you can get a puzzle from someone who wants nothing of yours.</p>
+    </div>
+    <figure class="loop">
+      <svg viewBox="0 0 360 316" role="img" aria-labelledby="loop-t">
+        <title id="loop-t">Ana sends the burr to Cleo, Cleo sends the lock to Ben, and Ben sends the box to Ana.</title>
+        <defs>
+          <marker id="ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0L10 5L0 10z" class="fa"/></marker>
+          <marker id="hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0L10 5L0 10z" class="fb"/></marker>
+          <marker id="hc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0L10 5L0 10z" class="fc"/></marker>
+        </defs>
+        <path class="arc sa" d="M146.7 90.7 Q85.6 143.4 71.4 214.9" marker-end="url(#ha)"/>
+        <path class="arc sc" d="M103.7 276.1 Q180 302 254.4 276.8" marker-end="url(#hc)"/>
+        <path class="arc sb" d="M289.4 218.8 Q274.4 143.4 214.9 92" marker-end="url(#hb)"/>
+        <g class="node na"><circle cx="180" cy="62" r="40"/><text x="180" y="68">Ana</text></g>
+        <g class="node nc"><circle cx="62" cy="262" r="40"/><text x="62" y="268">Cleo</text></g>
+        <g class="node nb"><circle cx="298" cy="262" r="40"/><text x="298" y="268">Ben</text></g>
+        <g class="chip ca" transform="translate(97 148)">
+          <rect x="-36" y="-14" width="72" height="28" rx="14"/>
+          <use href="#i-burr" x="-28" y="-9" width="18" height="18"/><text x="-6" y="4.5">Burr</text>
+        </g>
+        <g class="chip cc" transform="translate(180 289)">
+          <rect x="-36" y="-14" width="72" height="28" rx="14"/>
+          <use href="#i-lock" x="-28" y="-9" width="18" height="18"/><text x="-6" y="4.5">Lock</text>
+        </g>
+        <g class="chip cb" transform="translate(263 149)">
+          <rect x="-33" y="-14" width="66" height="28" rx="14"/>
+          <use href="#i-box" x="-25" y="-9" width="18" height="18"/><text x="-3" y="4.5">Box</text>
+        </g>
+      </svg>
+      <figcaption>
+        <ul class="who">
+          <li><b class="a">Ana</b> has a burr and wants the box.</li>
+          <li><b class="b">Ben</b> has the box and wants the lock.</li>
+          <li><b class="c">Cleo</b> has the lock and wants the burr.</li>
+        </ul>
+        <p class="punch" style="margin-top:8px">No two of them can swap. As a loop, all three get what they wanted.</p>
+      </figcaption>
+    </figure>
+  </header>
+
+  <aside class="callout">
+    <span class="pill">Practice trade</span>
+    <p>The first trade is a practice run on the Mechanical Puzzle Discord. Every step below is real,
+      except that no puzzles or money change hands.</p>
+  </aside>
+
+  <section class="section" aria-labelledby="steps-h">
+    <h2 id="steps-h">Seven steps, start to finish</h2>
+    <div class="steps">
+
+      <article class="step">
+        <div class="num">1</div>
+        <div class="body">
+          <h3>Sign up</h3>
+          <p>Sign in with Discord (you must be a member of the Mechanical Puzzle Discord) and pick a trade
+            from the list. To join it, accept its terms and conditions and say whether you will accept
+            money for your puzzles.</p>
+          <p class="side">Shipping trades also ask where you ship from and where you receive.</p>
+        </div>
+        <div class="viz">
+          <div class="panel">
+            <div class="row"><svg class="ic ok"><use href="#i-check"/></svg><span>Signed in with Discord</span></div>
+            <div class="row"><svg class="ic ok"><use href="#i-check"/></svg><span>Mechanical Puzzle Discord member</span></div>
+            <div class="row"><svg class="ic ok"><use href="#i-check"/></svg><span>Terms and conditions accepted</span></div>
+            <div class="sep"></div>
+            <dl class="kv" style="margin:0">
+              <dt>Ships from</dt><dd>United Kingdom</dd>
+              <dt>Receives at</dt><dd>United Kingdom</dd>
+              <dt>Accepts money</dt><dd>Yes</dd>
+            </dl>
+          </div>
+        </div>
+      </article>
+
+      <div class="gate"><span class="ring"><svg><use href="#i-lock"/></svg></span><span>Sign-up closes. These answers are locked.</span></div>
+
+      <article class="step">
+        <div class="num">2</div>
+        <div class="body">
+          <h3>List your puzzles</h3>
+          <p>Paste each puzzle's PuzzBuzz link (no entry yet? create it on PuzzBuzz first). Add its
+            condition, photos and notes. The asking price is filled in from PuzzBuzz; change it if you like.</p>
+          <p class="side">Bundles are welcome, and so are puzzle-related items like a puzzle-making workshop. You can also request puzzles you would love
+            to see listed. International trades: pick the countries you will deal with.</p>
+        </div>
+        <div class="viz">
+          <div class="panel">
+            <div class="entry-head"><span class="mono muted">P1-042</span><span class="cond">Like new</span></div>
+            <div class="row"><svg class="ic ia" style="width:28px;height:28px"><use href="#i-burr"/></svg>
+              <span><b>Six-piece burr</b><br><span class="pb">PuzzBuzz page</span></span></div>
+            <p class="muted">Complete · original box</p>
+            <div class="sep"></div>
+            <div class="price"><span class="muted">Asking price</span><b>$50</b></div>
+          </div>
+        </div>
+      </article>
+
+      <div class="gate"><span class="ring"><svg><use href="#i-lock"/></svg></span><span>Listing closes. Listings are locked and cannot be withdrawn.</span></div>
+
+      <article class="step">
+        <div class="num">3</div>
+        <div class="body">
+          <h3>Build your wishlist</h3>
+          <p>Click the puzzles you want. Each gets a <b>bid</b>: the most you would pay, starting at its asking
+            price. Drag them into priority order and set a cash budget.</p>
+          <p class="side">★ 12 next to a trader means 12 trades completed in PMT; New means none yet.</p>
+        </div>
+        <div class="viz">
+          <div class="panel">
+            <ol class="wish">
+              <li><span class="rank">#1</span><svg class="ic ib"><use href="#i-box"/></svg><span>Box</span><span class="bid">$90</span><svg class="grip"><use href="#i-grip"/></svg></li>
+              <li><span class="rank">#2</span><svg class="ic icc"><use href="#i-lock"/></svg><span>Lock</span><span class="bid">$60</span><svg class="grip"><use href="#i-grip"/></svg></li>
+            </ol>
+            <div class="price"><span class="muted">Cash budget</span><b>$90</b></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="num">4</div>
+        <div class="body">
+          <h3>Say what you would give</h3>
+          <p>A grid of your puzzles against your wishlist. A tick means "I would give this for that".
+            Ticks are filled in wherever your puzzle's price is no higher than your bid. Change any you like.</p>
+        </div>
+        <div class="viz">
+          <div class="panel" style="overflow-x:auto">
+            <table class="mx">
+              <thead><tr><th scope="col"><span class="muted" style="font-weight:400">I give ↓ for →</span></th>
+                <th scope="col"><svg class="ic ib"><use href="#i-box"/></svg>Box<span class="sub">bid $90</span></th>
+                <th scope="col"><svg class="ic icc"><use href="#i-lock"/></svg>Lock<span class="sub">bid $60</span></th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Cube<span class="sub">ask $120</span></th><td class="no">–</td><td class="no">–</td></tr>
+                <tr><th scope="row">Burr<span class="sub">ask $50</span></th>
+                  <td class="yes"><svg aria-label="ticked"><use href="#i-check"/></svg></td>
+                  <td class="yes"><svg aria-label="ticked"><use href="#i-check"/></svg></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <div class="gate"><span class="ring"><svg><use href="#i-lock"/></svg></span><span>Want lists close. Everything is locked.</span></div>
+
+      <article class="step">
+        <div class="num">5</div>
+        <div class="body">
+          <h3>The solve</h3>
+          <p>A computer searches for the loops that do best for everyone: priorities first, then the most
+            puzzles traded, then the fewest cash sales. It is a best effort within a time limit.</p>
+          <p class="side">You may win your top pick, a lower one, or nothing.</p>
+        </div>
+        <div class="viz">
+          <div class="panel">
+            <p class="muted" style="font-size:.88rem">What each pick is worth</p>
+            <div class="bars" role="img" aria-label="Pick 1 is worth 1, pick 2 a half, pick 3 a quarter, pick 4 an eighth.">
+              <div class="bar"><span class="rank">#1</span><span class="track"><span class="fill" style="display:block;width:100%"></span></span><span class="w">1</span></div>
+              <div class="bar"><span class="rank">#2</span><span class="track"><span class="fill" style="display:block;width:50%"></span></span><span class="w">½</span></div>
+              <div class="bar"><span class="rank">#3</span><span class="track"><span class="fill" style="display:block;width:25%"></span></span><span class="w">¼</span></div>
+              <div class="bar"><span class="rank">#4</span><span class="track"><span class="fill" style="display:block;width:12.5%"></span></span><span class="w">⅛</span></div>
+            </div>
+            <p style="font-size:.88rem">Your #1 outweighs all your lower picks together.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="num">6</div>
+        <div class="body">
+          <h3>Results</h3>
+          <p>You see what you send and to whom, what you receive, and any money owed. Results are provisional for
+            48 hours: report any mistake before they become final.</p>
+        </div>
+        <div class="viz">
+          <div class="panel">
+            <dl class="res" style="margin:0">
+              <dt>You send</dt><dd><svg class="ic ia"><use href="#i-burr"/></svg>Burr <span class="arrow">to</span> Cleo</dd>
+              <dt>You get</dt><dd><svg class="ic ib"><use href="#i-box"/></svg>Box <span class="arrow">from</span> Ben</dd>
+              <dt>Not traded</dt><dd><svg class="ic muted"><use href="#i-cube"/></svg>Cube</dd>
+              <dt>Money</dt><dd>$0</dd>
+            </dl>
+          </div>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="num">7</div>
+        <div class="body">
+          <h3>Deliver <span class="tag">Skipped in the practice</span></h3>
+          <p>Send or hand over exactly what you listed, and confirm what you receive.</p>
+        </div>
+        <div class="viz">
+          <div class="panel two">
+            <div><h4>Shipping</h4><ul><li>Sender pays postage</li><li>Receiver pays import charges</li><li>Tracking for international</li></ul></div>
+            <div><h4>Event</h4><ul><li>Results come out before the event</li><li>Bring only the puzzles that traded</li><li>Can't bring one? Post it free to the recipient</li><li>Can't collect? Pay the postage, or agree another way with the sender</li></ul></div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="money-h">
+    <h2 id="money-h">Money, if you want it</h2>
+    <div class="money">
+      <ul class="points">
+        <li><span><b>Your bid is a ceiling.</b> You pay the seller's asking price, never more than your bid.</span></li>
+        <li><span><b>Swaps come first.</b> Cash is used when no puzzle-for-puzzle trade works.</span></li>
+        <li><span><b>Money can travel round a loop</b>, so you may pay someone other than the person who sends you a puzzle. All payments are netted into as few as possible.</span></li>
+        <li><span><b>Said no to money?</b> Your puzzles only trade for puzzles, and you can still buy.</span></li>
+        <li><span><b>PMT never holds money.</b></span></li>
+      </ul>
+      <div class="panel eq">
+        <dl class="kv" style="margin:0">
+          <dt>Seller's asking price</dt><dd>$50</dd>
+          <dt>Your bid</dt><dd>$60</dd>
+        </dl>
+        <div class="sep"></div>
+        <dl class="kv total" style="margin:0"><dt><b>You pay</b></dt><dd>$50</dd></dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rules-h">
+    <h2 id="rules-h">The ground rules</h2>
+    <div class="rules">
+      <div class="panel count">
+        <h3>What you can count on</h3>
+        <ul>
+          <li><svg><use href="#i-check"/></svg><span>You only get puzzles from your wishlist.</span></li>
+          <li><svg><use href="#i-check"/></svg><span>You never pay above your bid, or above your budget in total.</span></li>
+          <li><svg><use href="#i-check"/></svg><span>You never get two copies of the same puzzle.</span></li>
+          <li><svg><use href="#i-check"/></svg><span>Once a trade is completed, all its files are public, so anyone can check the result.</span></li>
+          <li><svg><use href="#i-check"/></svg><span>Each puzzle you list goes to one person at most. In return you get a puzzle you wanted, or your asking price if you accept money.</span></li>
+        </ul>
+      </div>
+      <div class="panel yours">
+        <h3>Your part</h3>
+        <ul>
+          <li><svg><use href="#i-hand"/></svg><span>It all runs on trust: deliver exactly what you listed, as described, and pay what you owe.</span></li>
+          <li><svg><use href="#i-hand"/></svg><span>Once listing closes, your listings stay in the trade.</span></li>
+          <li><svg><use href="#i-hand"/></svg><span>Failing to honour your side of a trade is dealt with case by case.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="fine">
+    <h2 class="fine-h">The small print</h2>
+    <p>PMT is a free tool run by volunteers. It suggests trades but is not a party to any of them:
+      every trade and payment is an agreement directly between the people involved, who are
+      responsible for what they list, deliver and pay, including postage, import charges and taxes.
+      PMT is provided as is, without warranties of any kind, and results may contain mistakes.
+      Puzzle details and values come from PuzzBuzz and may be out of date. To the fullest extent the
+      law allows, PMT's organisers, moderators, hosts and contributors accept no liability for any
+      loss or damage arising from PMT or any trade arranged through it, including items lost,
+      damaged or not as described, unpaid money and disputes between traders. Nothing here limits
+      liability that the law does not allow to be limited. The full terms and conditions are in PMT,
+      and you must accept them to sign up for a trade.</p>
+    <p>PMT · Puzzle Math Trade. Every puzzle links to its page on PuzzBuzz (puzz.buzz).</p>
+  </footer>
+</main>

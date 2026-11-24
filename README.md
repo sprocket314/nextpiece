@@ -125,6 +125,21 @@ board notch codes (decoders, checks and code formats: `burr_design/src/stickcode
 Ishino's renders; every puzzle links to its page on his site. To take the atlas down, delete `content/atlas/` and its entry in
 `config/_default/menus.en.toml`.
 
+## PMT guide
+
+`/pmt/` (menu: "PMT") is the guide "How a math trade works" for PMT, the Puzzle Math Trade. Its
+source is `docs/how-math-trades-work.html` in `~/claude/puzzle_math_trade`. After changing it
+there:
+
+```bash
+python3 tools/build_pmt.py
+```
+
+That copies the guide into `assets/pmt/` (`guide.html`, `fonts.url`); `layouts/pmt/single.html`
+wraps it in a standalone page with a link back to the blog. Then preview and commit. The share
+picture is `static/img/social-card-pmt.png`. To take the page down, delete `content/pmt/` and its
+entry in `config/_default/menus.en.toml`.
+
 ## Comments and analytics
 
 - **Comments** use [giscus](https://giscus.app/): each post's thread is a GitHub Discussion in
@@ -233,6 +248,9 @@ If it fails, the log of its "Build with Hugo" step names the file and line.
 | `layouts/partials/extend-head.html` | GoatCounter analytics script (production only) |
 | `layouts/atlas/single.html`, `assets/atlas/` | The Burr Atlas page |
 | `tools/build_atlas.py` | Copies the atlas data in from `burr_design/catalogue` |
+| `layouts/pmt/single.html`, `assets/pmt/` | The PMT guide page at `/pmt/` |
+| `tools/build_pmt.py` | Copies the PMT guide in from `puzzle_math_trade/docs` |
+| `static/img/social-card-pmt.png` | Share picture for `/pmt/`: the guide's hero (1200x630) |
 | `layouts/index.instagram.json` | `/instagram.json`: posts with Instagram-ready covers, address band on top |
 | `assets/fonts/` | DejaVu Sans Bold (free licence) for the Instagram address band |
 | `tools/instagram_post.py` | Posts new blog posts to Instagram after each deploy |

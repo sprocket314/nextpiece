@@ -34,6 +34,13 @@ design's geometry.
 | Share card and blurb | (owner's decision, 2026-11-11) Pages without a cover, such as the homepage, share `static/img/social-card-frankenburr.png` (new file name, so caches fetch the new picture), set by Hugo's `images` in `params.toml` instead of Blowfish's `defaultSocialImage`, so link previews show it **large** (`summary_large_image`; owner's choice) rather than as a small thumbnail: the **Frankenburr illustration from the SEPP flyer** on the flyer's navy, with "Next Piece", the tagline and the address (it replaced a classic six-piece burr). Made by `inbox/social-card/make_card.py` (gitignored) from the flyer PDF. The site `description` (the blurb in link previews) is "What will be the next piece? Mechanical puzzle design: my new designs and failed attempts, puzzles I love, playtesting, and the Burr Atlas." Discord caches previews: re-share with `?v=2` to refresh. |
 | Analytics | GoatCounter (code `nextpiece`), production builds only. Chosen over Cloudflare Web Analytics: no Cloudflare account needed, no cookies. |
 
+## Decisions (2026-11-24)
+
+| Topic | Decision |
+|---|---|
+| PMT guide | Published at `/pmt/` (header menu: **"PMT"**, after Burr Atlas), owner's request: the first-timer guide "How a math trade works" for **PMT, the Puzzle Math Trade** (the owner's math-trade tool for mechanical puzzles, in `~/claude/puzzle_math_trade`). Source of truth is that repo's `docs/how-math-trades-work.html`; `tools/build_pmt.py` copies it into `assets/pmt/`, and `layouts/pmt/single.html` renders it as a standalone page like the Atlas, following the blog's light/dark switch. It is a page, not a post, so it is never posted to Instagram. Share card: `static/img/social-card-pmt.png` (the guide's hero, 1200x630). No PuzzBuzz photos on it (drawn icons only). |
+| PMT app, later | The owner may host the PMT app on fly.io and point this link at it. DNS can only point a whole host name, never a path such as `/pmt/`: use a subdomain like `pmt.nextpiece.co.uk` (a `CNAME` at IONOS to the fly.io app, keeping the apex records and mail records as they are), then make `/pmt/` link or redirect to it. |
+
 ## How posts get written (owner's decision, 2026-11-10)
 
 The owner writes **through Claude**, not in an editor or CMS. The routine:

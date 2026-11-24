@@ -1,0 +1,54 @@
+{{- /*
+  PMT guide: a standalone page (no Blowfish layout; its global styles would clash), like the
+  Burr Atlas. Content: assets/pmt/guide.html, copied from the PMT repo by tools/build_pmt.py.
+  Later the PMT app itself may live on its own host; this page is where the blog points to it.
+*/ -}}
+<!doctype html>
+<html lang="{{ site.Language.Locale | default "en-GB" }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<script>
+  /* Follow the blog's light/dark switch (Blowfish stores it as localStorage "appearance");
+     with no choice saved, the guide's CSS follows the system setting. */
+  try { var a = localStorage.getItem("appearance");
+        if (a === "dark" || a === "light") document.documentElement.setAttribute("data-theme", a); } catch (e) {}
+</script>
+<title>{{ .Title }} · {{ site.Title }}</title>
+<meta name="description" content="{{ .Description }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="any">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ .Title }}">
+<meta property="og:description" content="{{ .Description }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:image" content="{{ "img/social-card-pmt.png" | absURL }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+{{- with resources.Get "pmt/fonts.url" }}
+<link rel="stylesheet" href="{{ .Content | strings.TrimSpace }}">
+{{- end }}
+<style>
+  body { margin: 0; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+  /* Site bar, drawn with the guide's own colour tokens so it follows light and dark. */
+  .pmt-sitebar { border-bottom: 1px solid var(--rule); background: var(--card); font: 500 .92rem/1.4 var(--f-body); }
+  .pmt-sitebar div { max-width: 960px; margin: 0 auto; display: flex; gap: 8px; align-items: center;
+    padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .pmt-sitebar a { color: var(--accent); text-decoration: none; }
+  .pmt-sitebar a:hover { text-decoration: underline; }
+  .pmt-sitebar .sep { color: var(--muted); }
+</style>
+{{- partial "extend-head.html" . }}
+</head>
+<body>
+<nav class="pmt-sitebar" aria-label="Site"><div><a href="{{ "/" | relURL }}">← {{ site.Title }}</a><span class="sep">/</span><span>PMT</span></div></nav>
+{{ with resources.Get "pmt/guide.html" }}{{ .Content | safeHTML }}{{ end }}
+</body>
+</html>

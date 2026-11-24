@@ -11,6 +11,11 @@
   weight = 15
 
 [[main]]
+  name = "PMT"
+  pageRef = "pmt"
+  weight = 16
+
+[[main]]
   name = "Puzzle types"
   pageRef = "puzzle_types"
   weight = 20

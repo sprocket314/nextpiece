@@ -28,12 +28,9 @@
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:image" content="{{ "img/social-card-pmt.png" | absURL }}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-{{- with resources.Get "pmt/fonts.url" }}
-<link rel="stylesheet" href="{{ .Content | strings.TrimSpace }}">
-{{- end }}
+{{- /* Fonts are self-hosted (static/pmt/fonts/, from tools/build_pmt.py): nothing loads from Google. */}}
 <style>
+{{ with resources.Get "pmt/fonts.css" }}{{ .Content | safeCSS }}{{ end }}
   body { margin: 0; }
   img { max-width: 100%; }
   [hidden] { display: none !important; }

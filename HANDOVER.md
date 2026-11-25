@@ -39,7 +39,8 @@ design's geometry.
 | Topic | Decision |
 |---|---|
 | PMT guide | Published at `/pmt/` (header menu: **"PMT"**, after Burr Atlas), owner's request: the first-timer guide "How a math trade works" for **PMT, the Puzzle Math Trade** (the owner's math-trade tool for mechanical puzzles, in `~/claude/puzzle_math_trade`). Source of truth is that repo's `docs/how-math-trades-work.html`; `tools/build_pmt.py` copies it into `assets/pmt/`, and `layouts/pmt/single.html` renders it as a standalone page like the Atlas, following the blog's light/dark switch. It is a page, not a post, so it is never posted to Instagram. Share card: `static/img/social-card-pmt.png` (the guide's hero, 1200x630). No PuzzBuzz photos on it (drawn icons only). **Fonts self-hosted** (owner's decision, 2026-11-25): `static/pmt/fonts/`, so the page loads nothing from Google. |
-| PMT app, later | The owner may host the PMT app on fly.io and point this link at it. DNS can only point a whole host name, never a path such as `/pmt/`: use a subdomain like `pmt.nextpiece.co.uk` (a `CNAME` at IONOS to the fly.io app, keeping the apex records and mail records as they are), then make `/pmt/` link or redirect to it. |
+| PMT app (2026-11-25) | **The PMT menu item links to the app at https://pmt.nextpiece.co.uk/** (owner's decision): PMT runs on fly.io, its DNS is a `CNAME pmt` at IONOS. The guide now lives only in the app ("How it works"); `/pmt/` forwards old links there, and the guide copy, its fonts and `tools/build_pmt.py` were removed. |
+| PMT app, earlier plan | The owner may host the PMT app on fly.io and point this link at it. DNS can only point a whole host name, never a path such as `/pmt/`: use a subdomain like `pmt.nextpiece.co.uk` (a `CNAME` at IONOS to the fly.io app, keeping the apex records and mail records as they are), then make `/pmt/` link or redirect to it. |
 
 ## How posts get written (owner's decision, 2026-11-10)
 

@@ -12,7 +12,7 @@
 
 [[main]]
   name = "PMT"
-  pageRef = "pmt"
+  url = "https://pmt.nextpiece.co.uk/"   # the PMT app itself (owner's decision, 2026-11-25)
   weight = 16
 
 [[main]]

@@ -125,23 +125,12 @@ board notch codes (decoders, checks and code formats: `burr_design/src/stickcode
 Ishino's renders; every puzzle links to its page on his site. To take the atlas down, delete `content/atlas/` and its entry in
 `config/_default/menus.en.toml`.
 
-## PMT guide
+## PMT
 
-`/pmt/` (menu: "PMT") is the guide "How a math trade works" for PMT, the Puzzle Math Trade. Its
-source is `docs/how-math-trades-work.html` in `~/claude/puzzle_math_trade`. After changing it
-there:
-
-```bash
-python3 tools/build_pmt.py
-```
-
-That copies the guide into `assets/pmt/guide.html` and its fonts into `static/pmt/fonts/`
-(latin subsets, downloaded once from Google Fonts and served from the blog, so visitors load
-nothing from Google; `assets/pmt/fonts.css` points at them; licences in
-`static/pmt/fonts/FONTS.md`). `layouts/pmt/single.html` wraps it in a standalone page with a
-link back to the blog. Then preview and commit. The share
-picture is `static/img/social-card-pmt.png`. To take the page down, delete `content/pmt/` and its
-entry in `config/_default/menus.en.toml`.
+The **PMT** menu item opens the PMT app at https://pmt.nextpiece.co.uk/ (owner's decision,
+2026-11-25); its "How it works" guide lives there. `/pmt/` only forwards old links to the app
+(`content/pmt/`, `layouts/pmt/single.html`), keeping the share picture
+`static/img/social-card-pmt.png` for link previews.
 
 ## Comments and analytics
 
@@ -251,10 +240,8 @@ If it fails, the log of its "Build with Hugo" step names the file and line.
 | `layouts/partials/extend-head.html` | GoatCounter analytics script (production only) |
 | `layouts/atlas/single.html`, `assets/atlas/` | The Burr Atlas page |
 | `tools/build_atlas.py` | Copies the atlas data in from `burr_design/catalogue` |
-| `layouts/pmt/single.html`, `assets/pmt/` | The PMT guide page at `/pmt/` |
-| `tools/build_pmt.py` | Copies the PMT guide in from `puzzle_math_trade/docs`, and its fonts |
-| `static/pmt/fonts/` | The PMT guide's self-hosted fonts (SIL Open Font License; see `FONTS.md`) |
-| `static/img/social-card-pmt.png` | Share picture for `/pmt/`: the guide's hero (1200x630) |
+| `layouts/pmt/single.html` | `/pmt/`: forwards old links to the PMT app |
+| `static/img/social-card-pmt.png` | Share picture for `/pmt/` links (1200x630) |
 | `layouts/index.instagram.json` | `/instagram.json`: posts with Instagram-ready covers, address band on top |
 | `assets/fonts/` | DejaVu Sans Bold (free licence) for the Instagram address band |
 | `tools/instagram_post.py` | Posts new blog posts to Instagram after each deploy |

@@ -8,6 +8,7 @@ name: Deploy Hugo site to Pages
 on:
   push:
     branches: ["main"]
+    paths-ignore: ["instagram/**"]   # Instagram-only posts (instagram-manual.yml) change nothing on the site
   workflow_dispatch:
 
 permissions:

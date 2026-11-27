@@ -160,6 +160,36 @@ puzzle types plus `[instagram] hashtags` in `params.toml`.
   would post.
 - **Preview a caption locally:** `hugo && python3 tools/instagram_post.py --feed public/instagram.json --dry-run`
 
+### Posts that aren't blog posts
+
+For anything else, such as new puzzles launching in a shop, use the **Post to Instagram** workflow
+(`instagram-manual.yml`). A post is a folder under `instagram/`:
+
+```bash
+uv run tools/instagram_slides.py -o instagram/2026-11-27-nyd-launch --collage \
+    foxtrot.jpg=Foxtrot fishbone.jpg=Fishbone plotter.jpg:pad=Plotter pallet.jpg=Pallet
+```
+
+That writes `01.jpg` (a grid of all the photos), then one 1080x1350 picture per photo, each with
+the site's address across the top and the name across the bottom. Per photo, `:pad` keeps the
+whole photo by extending its own edges, `:top`/`:bottom`/`:left`/`:right` crop keeping that side;
+the default crops when that loses at most 12%. `--collage-top "Black Friday Sale!"` and
+`--collage-bottom "Get my new puzzles!"` write lines across the collage (the top one replaces the
+address there). Then add `caption.txt` (posted as written; links
+are not clickable on Instagram) and optionally `alt.txt` (one line per picture), commit and push.
+Pushes that only change `instagram/` don't redeploy the site.
+
+Run it from the Actions tab (Post to Instagram > Run workflow) or:
+
+```bash
+GH_TOKEN=$(gh auth token --user sprocket314) gh workflow run instagram-manual.yml -R sprocket314/nextpiece -f folder=instagram/2026-11-27-nyd-launch
+```
+
+Unticked `publish` (the default) only checks that Instagram can fetch the pictures and build the
+post; add `-f publish=true` to post it. The run then commits `posted.json` (the post's link) to
+the folder, and a folder with `posted.json` is never posted again. Check a folder locally with
+`python3 tools/instagram_manual.py instagram/<folder> --base-url x` (no token: no posting).
+
 How it connects (set up 2026-11-10): Instagram's official API through the Meta app **Next Piece**
 (App ID 1870910057407932, business portfolio *Next Piece*), use case *Manage messaging & content on
 Instagram*, **API setup with Unified login**. The token was generated there for the Instagram
@@ -245,6 +275,7 @@ If it fails, the log of its "Build with Hugo" step names the file and line.
 | `layouts/index.instagram.json` | `/instagram.json`: posts with Instagram-ready covers, address band on top |
 | `assets/fonts/` | DejaVu Sans Bold (free licence) for the Instagram address band |
 | `tools/instagram_post.py` | Posts new blog posts to Instagram after each deploy |
+| `tools/instagram_slides.py`, `tools/instagram_manual.py`, `.github/workflows/instagram-manual.yml` | Instagram posts that aren't blog posts: pictures, then posting (manual workflow), from folders in `instagram/` |
 | `.github/workflows/instagram-token.yml` | Checks the Instagram token twice a month (renews 60-day ones) |
 | `.github/workflows/instagram-check.yml` | Manual token diagnosis with an unpublished test post |
 | `assets/icons/makerworld.svg` | Generic cube icon for the MakerWorld profile link (Blowfish has none) |

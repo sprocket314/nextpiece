@@ -42,6 +42,12 @@ design's geometry.
 | PMT app (2026-11-25) | **The PMT menu item links to the app at https://pmt.nextpiece.co.uk/** (owner's decision): PMT runs on fly.io, its DNS is a `CNAME pmt` at IONOS. The guide now lives only in the app ("How it works"); `/pmt/` forwards old links there, and the guide copy, its fonts and `tools/build_pmt.py` were removed. |
 | PMT app, earlier plan | The owner may host the PMT app on fly.io and point this link at it. DNS can only point a whole host name, never a path such as `/pmt/`: use a subdomain like `pmt.nextpiece.co.uk` (a `CNAME` at IONOS to the fly.io app, keeping the apex records and mail records as they are), then make `/pmt/` link or redirect to it. |
 
+## Decisions (2026-11-27)
+
+| Topic | Decision |
+|---|---|
+| Instagram-only posts | Posts that are not blog posts, e.g. new products launched at NothingYetDesigns (owner's request; "I may do this regularly"), go out through the manual workflow **Post to Instagram** (`instagram-manual.yml`), with the same official API, token and account as the blog's posts. A post is a folder `instagram/<date>-<slug>/` (pictures `01.jpg`..., `caption.txt`, `alt.txt`), committed to the public repo, because Instagram fetches pictures from a public address (raw GitHub); pushes that only touch `instagram/` don't redeploy the site. **Claude shows the owner a preview (pictures and caption) and posts only on the owner's explicit OK**, then runs the workflow once as a check (publish unticked) and once to post. Pictures: 4:5 (1080x1350), the nextpiece.co.uk band on top as on the blog's posts, made by `tools/instagram_slides.py`; a collage of all the puzzles first, then one picture per puzzle (owner, 2026-11-27). Shop photos are credited in the caption ("Photos: NothingYetDesigns"). |
+
 ## How posts get written (owner's decision, 2026-11-10)
 
 The owner writes **through Claude**, not in an editor or CMS. The routine:

@@ -1,0 +1,60 @@
+# Post a picture or a carousel to Instagram that is not a blog post (tools/instagram_manual.py),
+# e.g. a product launch. Actions tab > Post to Instagram > Run workflow, giving the post's folder
+# under instagram/. Leave "publish" unticked to check that Instagram can fetch the pictures and
+# build the post without posting it; tick it to post. Same token and account as the blog's posts.
+name: Post to Instagram
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: "The post's folder, e.g. instagram/2026-11-27-nyd-launch"
+        required: true
+        type: string
+      publish:
+        description: "Post it (unticked: only check, nothing appears on Instagram)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # to record the post in <folder>/posted.json
+
+# One at a time, so a second run sees the first one's posted.json and never posts twice.
+concurrency:
+  group: instagram-manual
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: main   # the latest main, with any posted.json a previous run committed
+
+      - name: Post to Instagram
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ vars.IG_USER_ID }}
+          FOLDER: ${{ inputs.folder }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          base="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/$(git rev-parse HEAD)"
+          args=("$FOLDER" --base-url "$base")
+          if [ "$PUBLISH" = "true" ]; then args+=(--publish); fi
+          python3 tools/instagram_manual.py "${args[@]}"
+
+      - name: Record the post
+        if: always() && inputs.publish
+        env:
+          FOLDER: ${{ inputs.folder }}
+        run: |
+          [ -f "$FOLDER/posted.json" ] || exit 0
+          git add -- "$FOLDER/posted.json"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Record Instagram post ${FOLDER#instagram/} [skip ci]"
+          git pull --rebase --quiet
+          git push

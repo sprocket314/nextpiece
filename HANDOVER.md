@@ -71,7 +71,8 @@ The series box shows only the series name, and labels each post with the month a
 design from its `series_label` front matter, e.g. `series_label: "October 2025"` (owner's decisions,
 2026-11-12: Blowfish's "This article is part of a series." and "This Article" add nothing, and a
 month reads better than "Part 1"). Perseus is "October 2025", the month it was completed. The box is
-overridden in `layouts/partials/series/series_base.html`.
+overridden in `layouts/partials/series/series_base.html`. The current post's entry is in bold,
+unlinked, and shows its title too, e.g. "April – May 2026: Tools of the trade" (owner, 2026-11-27).
 
 **Designers taxonomy (owner's decision, 2026-11-11):** a post's `designers` lists every
 designer whose puzzles it discusses or who features in it, including Carlos for his own designs,
@@ -83,6 +84,13 @@ when the designer is unknown, leave `designers` empty, never a placeholder such 
 list only that puzzle's designers (or give the box its own field first).
 Designer pages are plain lists; a short bio can go in `content/designers/<slug>/_index.md`,
 which Blowfish shows above the list. None written yet.
+
+**Pictures from PuzzBuzz (owner, 2026-11-27):** Carlos has permission from Ryan (PuzzBuzz) to use
+pictures from puzz.buzz on the blog. Each one is credited in its caption to the PuzzBuzz member who
+uploaded it (the "Uploaded by" name; PuzzBuzz's `copyrightOwner` was empty on every picture used so
+far), and links to the puzzle's PuzzBuzz page. Prefer photos with the pieces out of the box: a
+packed packing puzzle shows its solution. Other people's photos (e.g. a shop's) are credited to the
+photographer or shop, as the owner asks.
 
 **Dr. Volker Latussek (owner, 2026-11-19):** he likes people using his title, so the text always
 says "Dr. Volker Latussek". His `designers` term stays "Volker Latussek", so every post that

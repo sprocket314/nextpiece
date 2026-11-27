@@ -3,7 +3,8 @@
   Owner's decision (2026-11-12): the heading is just the series name, without "- This article is
   part of a series."; each post is labelled by its `series_label` front matter (the month and year
   of the design, e.g. "October 2025"; owner's choice, 2026-11-12), falling back to "Part N"; the
-  current post's label is in bold, without ": This Article".
+  current post is in bold and unlinked, with its own title instead of ": This Article" (owner,
+  2026-11-27: a bare month looked like a missing title).
 */ -}}
 {{ if .Params.series }}
   <summary
@@ -16,7 +17,7 @@
     {{ if eq $post.Permalink $.Page.Permalink }}
       <div
         class="py-1 font-semibold border-dotted border-neutral-300 border-s-1 -ms-5 ps-5 dark:border-neutral-600">
-        {{ $label }}
+        {{ $label }}: {{ $post.Title | emojify }}
       </div>
     {{ else }}
       <div

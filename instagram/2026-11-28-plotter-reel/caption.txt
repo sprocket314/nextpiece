@@ -1,0 +1,10 @@
+Plotter: a sliding puzzle with a twist, designed by me and made by Tye at NothingYetDesigns (@nothingyetdesigns).
+
+Drive the four tractors to the far corner, in number order. Two irrigators cross the field: tractors only get through the gaps, and the irrigators slide too, but a tractor in the way stops them. One runs overhead, the other under the floor.
+
+The video solves challenge 65 of 100 (Farm Boss) in 24 moves. A QR code in the box links to all the challenges and their solutions.
+
+Get it on my designer page at NothingYetDesigns:
+https://www.nothingyetdesigns.com/collections/carlos-serrano
+
+#mechanicalpuzzle #puzzledesign #slidingpuzzle #3dprinting #newpuzzle #nothingyetdesigns

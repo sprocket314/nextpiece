@@ -1,4 +1,4 @@
-# Post a picture or a carousel to Instagram that is not a blog post (tools/instagram_manual.py),
+# Post a picture, a carousel or a Reel to Instagram that is not a blog post (tools/instagram_manual.py),
 # e.g. a product launch. Actions tab > Post to Instagram > Run workflow, giving the post's folder
 # under instagram/. Leave "publish" unticked to check that Instagram can fetch the pictures and
 # build the post without posting it; tick it to post. Same token and account as the blog's posts.
@@ -40,8 +40,10 @@ jobs:
           FOLDER: ${{ inputs.folder }}
           PUBLISH: ${{ inputs.publish }}
         run: |
-          base="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/$(git rev-parse HEAD)"
-          args=("$FOLDER" --base-url "$base")
+          sha=$(git rev-parse HEAD)
+          base="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/$sha"
+          video="https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@$sha"   # serves MP4 as video/mp4; raw GitHub does not
+          args=("$FOLDER" --base-url "$base" --video-base-url "$video")
           if [ "$PUBLISH" = "true" ]; then args+=(--publish); fi
           python3 tools/instagram_manual.py "${args[@]}"
 

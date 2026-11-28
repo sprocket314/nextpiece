@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Post a picture or a carousel to Instagram that is not a blog post, e.g. a product launch.
+"""Post a picture, a carousel or a Reel to Instagram that is not a blog post, e.g. a product launch.
 
 Run by .github/workflows/instagram-manual.yml (Actions tab > Post to Instagram > Run workflow):
 
@@ -9,6 +9,8 @@ A post is a folder under instagram/ holding:
   - its pictures: JPEG, posted in file-name order (01.jpg, 02.jpg, ...), 1 to 10 of them, all
     the same shape, between 4:5 and 1.91:1, 320 to 1440 px wide (tools/instagram_slides.py
     makes them)
+  - or, for a Reel, one MP4 (H.264 + AAC, 9:16 is best, 3 s to 15 min) and optionally cover.jpg,
+    the picture shown in the grid (it is cropped to 3:4 there, so keep its middle clear of the edges)
   - caption.txt: posted as written (at most 2200 characters, 30 hashtags, 20 @mentions)
   - alt.txt (optional): one line per picture, read out by screen readers
 
@@ -17,7 +19,9 @@ nothing appears on the account. With --publish it posts, then writes posted.json
 (permalink, id, time); a folder with posted.json is never posted again.
 
 --base-url is where Instagram can fetch the folder's files from: the workflow passes the raw
-GitHub address of the commit it runs on. Uses the same token and account as the blog's posts
+GitHub address of the commit it runs on. Raw GitHub serves MP4 as application/octet-stream, so a
+Reel is fetched from --video-base-url instead: jsDelivr's copy of the same commit, which serves it
+as video/mp4. Uses the same token and account as the blog's posts
 (IG_ACCESS_TOKEN, IG_USER_ID); without a token it only checks the folder.
 """
 import argparse
@@ -28,7 +32,9 @@ import struct
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -59,11 +65,84 @@ def jpeg_size(path):
     raise ValueError(f"{path.name}: no frame header found")
 
 
+def mp4_info(path):
+    """(seconds, width, height) from an MP4's moov box, without ffprobe."""
+    data = path.read_bytes()
+
+    def boxes(i, end):
+        while i + 8 <= end:
+            size, kind = struct.unpack(">I4s", data[i:i + 8])
+            head = 8
+            if size == 1:
+                size, head = struct.unpack(">Q", data[i + 8:i + 16])[0], 16
+            elif size == 0:
+                size = end - i
+            if size < head:
+                raise ValueError(f"{path.name}: damaged MP4")
+            yield kind, i + head, i + size
+            i += size
+
+    secs, dims = None, []
+
+    def walk(i, end):
+        nonlocal secs
+        for kind, a, b in boxes(i, end):
+            if kind in (b"moov", b"trak"):
+                walk(a, b)
+            elif kind == b"mvhd":
+                if data[a] == 1:
+                    scale, dur = struct.unpack(">IQ", data[a + 20:a + 32])
+                else:
+                    scale, dur = struct.unpack(">II", data[a + 12:a + 20])
+                secs = dur / scale
+            elif kind == b"tkhd":
+                w, h = struct.unpack(">II", data[b - 8:b])
+                if w and h:
+                    dims.append((w >> 16, h >> 16))
+    walk(0, len(data))
+    if secs is None or not dims:
+        raise ValueError(f"{path.name}: no MP4 header found")
+    return secs, dims[0][0], dims[0][1]
+
+
+def load_reel(folder, video, problems):
+    """Check a Reel's video and cover; returns (video, cover or None)."""
+    try:
+        secs, w, h = mp4_info(video)
+        print(f"{video.name}: {w}x{h}, {secs:.1f} s, {video.stat().st_size / 1e6:.1f} MB")
+        if not 3 <= secs <= 900:
+            problems.append(f"{video.name} is {secs:.1f} s long; a Reel is 3 s to 15 min")
+        if abs(w / h - 9 / 16) > 0.01:
+            print(f"  note: {w}x{h} is not 9:16; Instagram will show it with bars or cropped")
+    except ValueError as e:
+        problems.append(str(e))
+    if video.stat().st_size > 5_000_000:
+        problems.append(f"{video.name} is over 5 MB; keep files in this repo under 5 MB (re-encode it)")
+    cover = folder / "cover.jpg"
+    others = [p.name for p in folder.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".mp4") and p not in (video, cover)]
+    if others:
+        problems.append(f"a Reel folder holds one MP4 and at most cover.jpg; also found {', '.join(others)}")
+    if cover.exists():
+        try:
+            cw, ch = jpeg_size(cover)
+            if cw > 1440 or cover.stat().st_size > 8_000_000:
+                problems.append("cover.jpg must be at most 1440 px wide and 8 MB")
+        except ValueError as e:
+            problems.append(str(e))
+    if (folder / "alt.txt").exists():
+        print("  note: alt.txt is ignored; Instagram takes alt text for pictures only")
+    return video, cover if cover.exists() else None
+
+
 def load(folder):
-    """The folder's pictures, caption and alt texts, or exit naming every problem."""
+    """The folder's pictures (or Reel), caption and alt texts, or exit naming every problem."""
     problems = []
-    pics = sorted(p for p in folder.iterdir() if p.suffix.lower() in (".jpg", ".jpeg"))
-    if not 1 <= len(pics) <= 10:
+    videos = sorted(p for p in folder.iterdir() if p.suffix.lower() == ".mp4")
+    if len(videos) > 1:
+        problems.append(f"{len(videos)} MP4 files; a Reel has one")
+    reel = load_reel(folder, videos[0], problems) if len(videos) == 1 else None
+    pics = [] if videos else sorted(p for p in folder.iterdir() if p.suffix.lower() in (".jpg", ".jpeg"))
+    if not videos and not 1 <= len(pics) <= 10:
         problems.append(f"{len(pics)} JPEG pictures; Instagram takes 1 to 10")
     shapes = set()
     for p in pics:
@@ -92,23 +171,36 @@ def load(folder):
     if len(re.findall(r"(?<!\w)@\w", caption)) > 20:
         problems.append("the caption has more than 20 @mentions")
     alt_file = folder / "alt.txt"
-    alts = alt_file.read_text().strip().splitlines() if alt_file.exists() else []
+    alts = alt_file.read_text().strip().splitlines() if alt_file.exists() and not videos else []
     if alts and len(alts) != len(pics):
         problems.append(f"alt.txt has {len(alts)} lines for {len(pics)} pictures")
     if problems:
         sys.exit("Not posted:\n  - " + "\n  - ".join(problems))
-    return pics, caption, [a.strip()[:1000] for a in alts] or [""] * len(pics)
+    return pics, reel, caption, [a.strip()[:1000] for a in alts] or [""] * len(pics)
 
 
-def wait_ready(container, token, host):
-    for _ in range(30):  # Meta: images are usually FINISHED at once; allow up to ~5 minutes
+def wait_for_url(url, kind, tries=20, pause=15):
+    """A new commit can take a moment to reach jsDelivr or raw GitHub; Instagram fetches the file itself."""
+    for _ in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30) as r:
+                if r.status == 200 and kind in r.headers.get("Content-Type", ""):
+                    return
+        except urllib.error.URLError:
+            pass
+        time.sleep(pause)
+    raise ApiError(f"{url} never became reachable as {kind}")
+
+
+def wait_ready(container, token, host, tries=30):
+    for _ in range(tries):  # Meta: images are usually FINISHED at once; allow up to ~5 minutes
         status = call("GET", container, token, host, fields="status_code").get("status_code")
         if status == "FINISHED":
             return
         if status in ("ERROR", "EXPIRED"):
             raise ApiError(f"media container {status}")
         time.sleep(10)
-    raise ApiError("media container still not ready after 5 minutes")
+    raise ApiError(f"media container still not ready after {tries * 10 // 60} minutes")
 
 
 def save_posted(folder, record):
@@ -123,6 +215,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", help="the post's folder, e.g. instagram/2026-11-27-nyd-launch")
     ap.add_argument("--base-url", required=True, help="public address of the repo's files (raw GitHub)")
+    ap.add_argument("--video-base-url", help="public address that serves MP4 as video/mp4 (jsDelivr); default --base-url")
     ap.add_argument("--publish", action="store_true", help="post it (otherwise only check)")
     a = ap.parse_args()
 
@@ -134,8 +227,9 @@ def main():
         done = json.loads((folder / "posted.json").read_text())
         sys.exit(f"{rel} was already posted: {done.get('permalink', '?')}")
 
-    pics, caption, alts = load(folder)
-    print(f"{rel}: {len(pics)} picture(s), caption {len(caption)} characters")
+    pics, reel, caption, alts = load(folder)
+    what = "a Reel" + (" with a cover" if reel and reel[1] else "") if reel else f"{len(pics)} picture(s)"
+    print(f"{rel}: {what}, caption {len(caption)} characters")
     print("  " + caption.replace("\n", "\n  "))
 
     token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
@@ -148,7 +242,22 @@ def main():
         urls = [f"{base}/{urllib.parse.quote(p.name)}" for p in pics]
         for u in urls:
             wait_for_image(u)
-        if len(pics) == 1:
+        if reel:
+            vbase = (a.video_base_url or a.base_url).rstrip("/") + "/" + urllib.parse.quote(rel)
+            video, cover = reel
+            params = {"media_type": "REELS", "video_url": f"{vbase}/{urllib.parse.quote(video.name)}",
+                      "caption": caption, "share_to_feed": "true"}
+            wait_for_url(params["video_url"], "video/mp4")
+            if cover:
+                params["cover_url"] = f"{vbase}/cover.jpg"
+                wait_for_url(params["cover_url"], "image/jpeg")
+            container = call("POST", f"{ig_id}/media", token, host, **params)["id"]
+            wait_ready(container, token, host, tries=60)   # video takes Instagram a while to process
+            print(f"Instagram fetched the video and built the Reel for @{user}.")
+            if not a.publish:
+                print("Check only: nothing was posted. Run again with publish ticked to post it.")
+                return
+        elif len(pics) == 1:
             params = {"image_url": urls[0], "caption": caption}
             if alts[0]:
                 params["alt_text"] = alts[0]
@@ -164,11 +273,12 @@ def main():
                 wait_ready(c, token, host)
             container = call("POST", f"{ig_id}/media", token, host, media_type="CAROUSEL",
                              children=",".join(children), caption=caption)["id"]
-        wait_ready(container, token, host)
-        print(f"Instagram fetched every picture and built the post for @{user}.")
-        if not a.publish:
-            print("Check only: nothing was posted. Run again with publish ticked to post it.")
-            return
+        if not reel:
+            wait_ready(container, token, host)
+            print(f"Instagram fetched every picture and built the post for @{user}.")
+            if not a.publish:
+                print("Check only: nothing was posted. Run again with publish ticked to post it.")
+                return
         media_id = call("POST", f"{ig_id}/media_publish", token, host, creation_id=container)["id"]
         link = call("GET", media_id, token, host, fields="permalink").get("permalink", "")
         save_posted(folder, {"id": media_id, "permalink": link, "account": user,

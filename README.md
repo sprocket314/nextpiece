@@ -179,6 +179,16 @@ address there). Then add `caption.txt` (posted as written; links
 are not clickable on Instagram) and optionally `alt.txt` (one line per picture), commit and push.
 Pushes that only change `instagram/` don't redeploy the site.
 
+**A Reel** is a folder holding one MP4 instead of pictures, plus `caption.txt` and optionally
+`cover.jpg`, the picture shown in the profile grid. The grid crops it to the middle 3:4, so keep text away
+from its top and bottom eighth. Use 9:16 (1080x1920), H.264 with AAC at 48 kHz and 128 kbps, 3 s to
+15 min. Keep the file **under 5 MB** like everything in this repo: a two-pass encode at about 1.15 Mbit/s
+holds 30 s at 1080x1920. Raw GitHub serves MP4 as `application/octet-stream`, so the workflow has
+Instagram fetch the video and cover from jsDelivr's copy of the same commit
+(`cdn.jsdelivr.net/gh/sprocket314/nextpiece@<sha>/...`), which serves `video/mp4`. Instagram has no
+alt text for Reels. The check run builds the Reel, so it also proves that Instagram can fetch and
+process the video.
+
 Run it from the Actions tab (Post to Instagram > Run workflow) or:
 
 ```bash
@@ -275,7 +285,7 @@ If it fails, the log of its "Build with Hugo" step names the file and line.
 | `layouts/index.instagram.json` | `/instagram.json`: posts with Instagram-ready covers, address band on top |
 | `assets/fonts/` | DejaVu Sans Bold (free licence) for the Instagram address band |
 | `tools/instagram_post.py` | Posts new blog posts to Instagram after each deploy |
-| `tools/instagram_slides.py`, `tools/instagram_manual.py`, `.github/workflows/instagram-manual.yml` | Instagram posts that aren't blog posts: pictures, then posting (manual workflow), from folders in `instagram/` |
+| `tools/instagram_slides.py`, `tools/instagram_manual.py`, `.github/workflows/instagram-manual.yml` | Instagram posts that aren't blog posts: pictures, then posting (manual workflow), from folders in `instagram/`; a folder with an MP4 posts as a Reel |
 | `.github/workflows/instagram-token.yml` | Checks the Instagram token twice a month (renews 60-day ones) |
 | `.github/workflows/instagram-check.yml` | Manual token diagnosis with an unpublished test post |
 | `assets/icons/makerworld.svg` | Generic cube icon for the MakerWorld profile link (Blowfish has none) |

@@ -1,0 +1,14 @@
+Fishbone: a two-step kumiki puzzle, designed by me and made by Tye at NothingYetDesigns (@nothingyetdesigns).
+
+It's a RIP, a recursive interlocking puzzle: ten pieces lock into one cube, and at every stage only one piece can move. So there is just one order to take it apart, and one to put it back together.
+
+It's two-step, too: every piece needs two moves to slot into place, a slide and then a shift into its slot. That is much harder to design than a one-step kumiki, where each piece goes in with a single move.
+
+The name comes from piece 6, the white one, which looks a bit like a fish skeleton. It's the hardest piece to fit: some people find it practically impossible.
+
+The video shows one piece going in, but not the solution.
+
+Get it at NothingYetDesigns:
+https://www.nothingyetdesigns.com/collections/carlos-serrano/products/fishbone
+
+#mechanicalpuzzle #puzzledesign #kumiki #interlockingpuzzle #3dprinting #newpuzzle #nothingyetdesigns

@@ -49,6 +49,12 @@ design's geometry.
 | Instagram-only posts | Posts that are not blog posts, e.g. new products launched at NothingYetDesigns (owner's request; "I may do this regularly"), go out through the manual workflow **Post to Instagram** (`instagram-manual.yml`), with the same official API, token and account as the blog's posts. A post is a folder `instagram/<date>-<slug>/` (pictures `01.jpg`..., `caption.txt`, `alt.txt`), committed to the public repo, because Instagram fetches pictures from a public address (raw GitHub); pushes that only touch `instagram/` don't redeploy the site. **Claude shows the owner a preview (pictures and caption) and posts only on the owner's explicit OK**, then runs the workflow once as a check (publish unticked) and once to post. Pictures: 4:5 (1080x1350), the nextpiece.co.uk band on top as on the blog's posts, made by `tools/instagram_slides.py`; a collage of all the puzzles first, then one picture per puzzle (owner, 2026-11-27). Shop photos are credited in the caption ("Photos: NothingYetDesigns"). |
 | Reels (2026-11-28) | The same workflow posts a **Reel** when the folder holds one MP4 (owner's request, for the Plotter commercial made in `~/claude/plotter/video/`). The video stays under 5 MB like every file here. Instagram fetches it from jsDelivr's copy of the commit (`video/mp4`), because raw GitHub serves `application/octet-stream`. `cover.jpg` is the grid picture. Same rule as pictures: preview first, then post on the owner's explicit OK, check run before the publish run. Credits name the owner **Carlos Moreno Serrano** (owner, 2026-11-28). |
 
+## Decisions (2026-12-30)
+
+| Topic | Decision |
+|---|---|
+| Hitomagari | The **Hitomagari** menu item (after PMT) links to the owner's logic puzzle at https://hitomagari.nextpiece.co.uk/ (owner's decision). It is its own app, as PMT is: private repo `sprocket314/hitomagari`, on fly.io, with a `CNAME hitomagari` at IONOS. Nothing of it lives in this repo but the menu link. |
+
 ## How posts get written (owner's decision, 2026-11-10)
 
 The owner writes **through Claude**, not in an editor or CMS. The routine:

@@ -132,6 +132,11 @@ The **PMT** menu item opens the PMT app at https://pmt.nextpiece.co.uk/ (owner's
 (`content/pmt/`, `layouts/pmt/single.html`), keeping the share picture
 `static/img/social-card-pmt.png` for link previews.
 
+## Hitomagari
+
+The **Hitomagari** menu item opens the owner's logic puzzle at https://hitomagari.nextpiece.co.uk/, an app of
+its own in the private repo `sprocket314/hitomagari` (owner's decision, 2026-12-30).
+
 ## Comments and analytics
 
 - **Comments** use [giscus](https://giscus.app/): each post's thread is a GitHub Discussion in

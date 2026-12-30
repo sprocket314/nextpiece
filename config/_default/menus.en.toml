@@ -16,6 +16,11 @@
   weight = 16
 
 [[main]]
+  name = "Hitomagari"
+  url = "https://hitomagari.nextpiece.co.uk/"   # the puzzle's own app (owner's decision, 2026-12-30)
+  weight = 17
+
+[[main]]
   name = "Puzzle types"
   pageRef = "puzzle_types"
   weight = 20

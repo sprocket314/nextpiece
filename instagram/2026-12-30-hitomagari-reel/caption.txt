@@ -1,0 +1,13 @@
+Hitomagari, my new logic puzzle, in 30 seconds.
+
+One rule: draw a single closed loop that turns exactly once in every coloured region.
+
+There are no numbers in the grid, so where do you start? Corners come in pairs, so every row and every column holds an even number of them. Look for a region with a single cell, or a row that only one region can reach, and go from there. You never have to guess.
+
+1,320 puzzles in four sizes and three levels, plus a daily one. Free, with no adverts, in your browser or on your phone, even offline: hitomagari.nextpiece.co.uk
+
+A puzzle solved step by step: nextpiece.co.uk (link in bio).
+
+Designed by Carlos Moreno Serrano.
+
+#logicpuzzle #looppuzzle #dailypuzzle #puzzledesign #puzzlegame

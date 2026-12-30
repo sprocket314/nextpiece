@@ -2,14 +2,19 @@
   /instagram.json: published posts with an Instagram-ready cover, read by
   tools/instagram_post.py after each deploy. Instagram takes JPEG only, with an aspect
   ratio between 4:5 and 1.91:1, so the cover is cropped into that range if needed.
-  A post is left out with `instagram: false` in its front matter.
+  A post is left out with `instagram: false` in its front matter, and uses a picture of its own
+  instead of the cover with `instagram_image: file.jpg`.
 */ -}}
 {{- $items := slice -}}
 {{- range where site.RegularPages "Section" "posts" -}}
   {{- if ne .Params.instagram false -}}
     {{- $page := . -}}
     {{- $cover := "" -}}
-    {{- with .Params.featureimage }}{{ $cover = $page.Resources.Get . }}{{ end -}}
+    {{- with .Params.instagram_image -}}
+      {{- $cover = $page.Resources.Get . -}}
+      {{- if not $cover }}{{ errorf "%s: instagram_image %q is not in the post's folder" $page.File.Path . }}{{ end -}}
+    {{- end -}}
+    {{- if not $cover }}{{ with .Params.featureimage }}{{ $cover = $page.Resources.Get . }}{{ end }}{{ end -}}
     {{- if not $cover -}}
       {{- range slice "*feature*" "*cover*" "*thumbnail*" -}}
         {{- if not $cover }}{{ $cover = ($page.Resources.ByType "image").GetMatch . }}{{ end -}}

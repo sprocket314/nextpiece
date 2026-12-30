@@ -22,6 +22,7 @@ series_label: ""            # shown in the series box instead of "Part N", e.g. 
 featureimage: "cover.jpg"   # cover image in this folder: hero, card thumbnail and social card
 featureimagecaption: ""
 instagram: true             # false = don't post this one to Instagram
+instagram_image: ""         # optional: a 1080x1350 picture in this folder, instead of the cover
 instagram_caption: ""       # optional: your own caption instead of title + summary + hashtags
 ---
 

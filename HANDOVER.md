@@ -54,6 +54,7 @@ design's geometry.
 | Topic | Decision |
 |---|---|
 | Hitomagari | The **Hitomagari** menu item (after PMT) links to the owner's logic puzzle at https://hitomagari.nextpiece.co.uk/ (owner's decision). It is its own app, as PMT is: private repo `sprocket314/hitomagari`, on fly.io, with a `CNAME hitomagari` at IONOS. Nothing of it lives in this repo but the menu link. |
+| Portrait picture for Instagram | A post can have its own Instagram picture, `instagram_image: "instagram.jpg"` (1080x1350), instead of the cover (owner's request, for the Hitomagari post): the profile grid cuts the sides off a landscape cover. Posts without one still use the cover. |
 
 ## How posts get written (owner's decision, 2026-11-10)
 

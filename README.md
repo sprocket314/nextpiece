@@ -154,6 +154,9 @@ into Instagram's 4:5 to 1.91:1 range if needed) and a caption made of the title,
 puzzle types plus `[instagram] hashtags` in `params.toml`.
 
 - **Skip a post:** `instagram: false` in its front matter. **Own caption:** `instagram_caption:`.
+- **Own picture:** `instagram_image: "instagram.jpg"`, a file in the post's folder, instead of the cover. Make it
+  1080x1350: a landscape cover loses its sides in the profile grid, which shows the middle 3:4. Leave the top 97 px
+  free for the address band.
 - **Address on the picture:** `overlay = "nextpiece.co.uk"` under `[instagram]` in `params.toml`
   writes the site's address in white on a darkened band across the top of every Instagram
   picture (font: `assets/fonts/DejaVuSans-Bold.ttf`, free licence alongside). The blog's own
